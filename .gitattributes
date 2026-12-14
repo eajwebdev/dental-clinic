@@ -1,5 +1,16 @@
 * text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+CHANGELOG.md export-ignore
+README.md export-ignore
+* text=auto eol=lf
 *.png binary
 *.jpg binary
 *.webp binary
 *.ico binary
+*.woff2 binary

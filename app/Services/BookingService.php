@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Services;
+
+use App\Data\DayAvailability;
+use App\Data\NewBooking;
+use App\Enums\BookingFailure;
+use App\Enums\BookingSource;
+use App\Enums\BookingStatus;
+use App\Enums\DayStatus;
+use App\Exceptions\BookingException;
+use App\Models\ActivityLog;
+use App\Models\Booking;
+use App\Models\Patient;
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class BookingService
+{
+    public function __construct(
+        private readonly AvailabilityService $availability,
+        private readonly ClinicSettings $settings,
+    ) {}
+
+    /** @throws BookingException */
+    public function bookOnline(NewBooking $new): Booking
+    {
+        if (! $this->settings->bookingMode()->allowsOnline()) {
+            throw new BookingException(BookingFailure::OnlineDisabled);
+        }
+
+        $status = $this->settings->bool('require_confirmation') ? BookingStatus::Pending : BookingStatus::Confirmed;
+
+        return $this->withDateLocked([$new->date], function () use ($new, $status) {
+            $day = $this->availability->lockedDay($new->date);
+            $this->assertInWindow($day);
+            $this->assertFits($day, $new->time, $new->doctorId);
+
+            if (! $day->slot($new->time)?->inTime) {
+                throw new BookingException(BookingFailure::TooSoon);
+            }
+
+            return $this->store($new, $day, BookingSource::Online, $status);
+        });
+    }
+
+    /**
+     * Staff can book any scheduled time from today on, whatever the booking mode. Going over
+     * a limit needs $force, which the admin panel sends only after a warning.
+     *
+     * @throws BookingException
+     */
+    public function bookByStaff(NewBooking $new, BookingSource $source, bool $force = false): Booking
+    {
+        return $this->withDateLocked([$new->date], function () use ($new, $source, $force) {
+            $day = $this->availability->lockedDay($new->date);
+
+            if ($day->date < CarbonImmutable::today()) {
+                throw new BookingException(BookingFailure::OutOfWindow);
+            }
+
+            $this->assertFits($day, $new->time, $new->doctorId, $force);
+
+            return $this->store($new, $day, $source, BookingStatus::Confirmed, $force);
+        });
+    }
+
+    private function assertInWindow(DayAvailability $day): void
+    {
+        $today = CarbonImmutable::today();
+
+        if ($day->date < $today || $day->date > $today->addDays($this->settings->int('booking_window_days'))) {
+            throw new BookingException(BookingFailure::OutOfWindow);
+        }
+    }
+
+    private function assertFits(DayAvailability $day, string $time, ?int $doctorId, bool $force = false): void
+    {
+        $slot = $day->slot($time);
+
+        $failure = match (true) {
+            ! $day->isOpen() => BookingFailure::Closed,
+            $slot === null => BookingFailure::SlotUnavailable,
+            $doctorId !== null && ! $day->doctors->contains('id', $doctorId) => BookingFailure::DoctorUnavailable,
+            $day->booked >= $day->capacity || $day->status === DayStatus::Full => BookingFailure::DayFull,
+            $slot->remaining === 0 => BookingFailure::SlotFull,
+            default => null,
+        };
+
+        if ($failure && ! ($force && $failure->canBeForced())) {
+            throw new BookingException($failure);
+        }
+    }
+
+    private function store(NewBooking $new, DayAvailability $day, BookingSource $source, BookingStatus $status, bool $forced = false): Booking
+    {
+        $date = $day->date->toDateString();
+        DB::table('daily_capacities')->where('date', $date)->increment('last_sequence');
+        $sequence = DB::table('daily_capacities')->where('date', $date)->lockForUpdate()->value('last_sequence');
+
+        $booking = Booking::create([
+            'reference' => sprintf('ADC-%s-%04d', $day->date->format('Ymd'), $sequence),
+            'patient_id' => Patient::record($new->patientName, $new->patientPhone, $new->patientEmail)->id,
+            'service_id' => $new->serviceId,
+            'doctor_id' => $new->doctorId,
+            'date' => $date,
+            'start_time' => $new->time,
+            'end_time' => $day->slot($new->time)?->end,
+            'status' => $status,
+            'source' => $source,
+            'patient_name' => Str::squish($new->patientName),
+            'patient_phone' => $new->patientPhone,
+            'patient_email' => $new->patientEmail,
+            'is_new_patient' => $new->isNewPatient,
+            'notes' => $new->notes,
+            'admin_notes' => $new->adminNotes,
+            'consent_at' => $new->consented ? now() : null,
+            'cancel_token' => Str::random(40),
+        ]);
+
+        $this->log($booking, 'created', ['status' => $status->value, 'source' => $source->value, 'over_limit' => $forced]);
+
+        return $booking;
+    }
+
+    /** @param array<string, mixed> $changes Never put patient details here. */
+    private function log(Booking $booking, string $action, array $changes = []): void
+    {
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'booking_id' => $booking->id,
+            'action' => $action,
+            'changes' => $changes,
+        ]);
+    }
+
+    /**
+     * Runs the callback while holding the row lock for each date, so two requests for the same
+     * date can never both see the last spot as free.
+     *
+     * @template T
+     *
+     * @param  list<string>  $dates
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    private function withDateLocked(array $dates, Closure $callback): mixed
+    {
+        $dates = array_unique(array_map(fn (string $date) => CarbonImmutable::parse($date)->toDateString(), $dates));
+        sort($dates);
+
+        // Outside the transaction: the row must exist before it can be locked.
+        DB::table('daily_capacities')->insertOrIgnore(array_map(fn (string $date) => ['date' => $date], $dates));
+
+        return DB::transaction(function () use ($dates, $callback) {
+            foreach ($dates as $date) {
+                DB::table('daily_capacities')->where('date', $date)->lockForUpdate()->first();
+            }
+
+            return $callback();
+        }, attempts: 3);
+    }
+}
