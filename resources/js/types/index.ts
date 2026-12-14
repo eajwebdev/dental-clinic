@@ -55,3 +55,24 @@ export interface Service {
     duration_minutes: number;
     price_from: number | null;
 }
+
+export interface ClinicInfo {
+    booking_mode: BookingMode;
+    messenger_page: string;
+    cancellation_cutoff_hours: number;
+    tagline: string;
+    phone_globe: string;
+    phone_smart: string;
+    email: string;
+    address: string;
+    facebook_url: string;
+    map_embed_url: string;
+    banner_text: string;
+}
+
+export interface WeeklyHours {
+    weekday: number;
+    is_open: boolean;
+    start: string;
+    end: string;
+}

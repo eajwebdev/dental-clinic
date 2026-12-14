@@ -16,10 +16,11 @@ class December2026Seeder extends Seeder
         $feb = Doctor::where('short_name', 'Doc Feb')->firstOrFail();
 
         $days = [
-            4 => [OverrideType::MorningOnly, $aimee, 'Doc Aimee, morning only'],
-            7 => [OverrideType::AfternoonOnly, $aimee, 'Doc Aimee, afternoon only'],
-            13 => [OverrideType::MorningOnly, $aimee, 'Doc Aimee, morning only'],
-            14 => [OverrideType::AfternoonOnly, $aimee, 'Doc Aimee, afternoon only'],
+            // No note here: the calendar already shows the half day and which doctor is in.
+            4 => [OverrideType::MorningOnly, $aimee, null],
+            7 => [OverrideType::AfternoonOnly, $aimee, null],
+            13 => [OverrideType::MorningOnly, $aimee, null],
+            14 => [OverrideType::AfternoonOnly, $aimee, null],
             24 => [OverrideType::Closed, null, 'Christmas Eve'],
             25 => [OverrideType::Closed, null, 'Christmas Day'],
             26 => [OverrideType::Closed, null, 'Christmas holiday'],
@@ -27,7 +28,7 @@ class December2026Seeder extends Seeder
         ];
 
         foreach ([17, 18, 19, 21, 22, 23, 28, 29, 30] as $day) {
-            $days[$day] = [OverrideType::Regular, $feb, 'Doc Feb only today'];
+            $days[$day] = [OverrideType::Regular, $feb, null];
         }
 
         foreach ($days as $day => [$type, $doctor, $note]) {

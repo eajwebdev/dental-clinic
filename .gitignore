@@ -25,3 +25,6 @@ npm-debug.log
 yarn-error.log
 /Alipan-Dental-Clinic-Branding.zip
 .env
+/test-results
+/playwright-report
+/database/*.sqlite*
