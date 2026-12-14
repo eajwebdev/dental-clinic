@@ -17,6 +17,5 @@ Route::middleware(['signed', 'throttle:60,1'])->group(function () {
     Route::get('booking/{booking:cancel_token}/calendar', [ManageBookingController::class, 'calendar'])->name('booking.calendar');
 });
 
-Route::get('admin', fn () => 'Coming soon')->middleware('auth')->name('admin.dashboard');
-
+require __DIR__.'/admin.php';
 require __DIR__.'/auth.php';

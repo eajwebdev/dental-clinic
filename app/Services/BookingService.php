@@ -14,7 +14,6 @@ use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Patient;
 use Carbon\CarbonImmutable;
-use Closure;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,6 +24,7 @@ class BookingService
         private readonly AvailabilityService $availability,
         private readonly ClinicSettings $settings,
         private readonly BookingNotifier $notifier,
+        private readonly DateLock $lock,
     ) {}
 
     /** @throws BookingException */
@@ -36,7 +36,7 @@ class BookingService
 
         $status = $this->settings->bool('require_confirmation') ? BookingStatus::Pending : BookingStatus::Confirmed;
 
-        $booking = $this->withDateLocked([$new->date], function () use ($new, $status) {
+        $booking = $this->lock->run([$new->date], function () use ($new, $status) {
             $day = $this->availability->lockedDay($new->date);
             $this->assertInWindow($day);
             $this->assertFits($day, $new->time, $new->doctorId);
@@ -62,7 +62,7 @@ class BookingService
      */
     public function bookByStaff(NewBooking $new, BookingSource $source, bool $force = false): Booking
     {
-        $booking = $this->withDateLocked([$new->date], function () use ($new, $source, $force) {
+        $booking = $this->lock->run([$new->date], function () use ($new, $source, $force) {
             $day = $this->availability->lockedDay($new->date);
 
             if ($day->date < CarbonImmutable::today()) {
@@ -110,6 +110,72 @@ class BookingService
         });
 
         $this->notifier->patient($booking, BookingEvent::Cancelled);
+    }
+
+    /**
+     * Confirm, complete or mark as no-show, and undo the last two. A cancelled booking stays
+     * cancelled, because someone else may have its spot.
+     *
+     * @throws BookingException
+     */
+    public function changeStatus(Booking $booking, BookingStatus $status): void
+    {
+        $from = DB::transaction(function () use ($booking, $status) {
+            $from = Booking::lockForUpdate()->findOrFail($booking->id)->status;
+            $visited = [BookingStatus::Completed, BookingStatus::NoShow];
+
+            $allowed = match ($status) {
+                BookingStatus::Confirmed => $from === BookingStatus::Pending || in_array($from, $visited, true),
+                BookingStatus::Completed, BookingStatus::NoShow => $from !== BookingStatus::Cancelled && $from !== $status,
+                default => false,
+            };
+
+            if (! $allowed) {
+                throw new BookingException(BookingFailure::NotActive);
+            }
+
+            if (in_array($status, $visited, true) && $booking->date > CarbonImmutable::today()) {
+                throw new BookingException(BookingFailure::NotYet);
+            }
+
+            $booking->update(['status' => $status]);
+            $this->log($booking, $status->value, ['from' => $from->value]);
+
+            return $from;
+        });
+
+        if ($from === BookingStatus::Pending && $status === BookingStatus::Confirmed) {
+            $this->notifier->patient($booking, BookingEvent::Confirmed);
+        }
+    }
+
+    /** @throws BookingException */
+    public function reschedule(Booking $booking, string $date, string $time, ?int $doctorId, bool $force = false): void
+    {
+        $this->lock->run([$booking->date->toDateString(), $date], function () use ($booking, $date, $time, $doctorId, $force) {
+            if (! Booking::lockForUpdate()->findOrFail($booking->id)->status->isActive()) {
+                throw new BookingException(BookingFailure::NotActive);
+            }
+
+            $day = $this->availability->lockedDay($date, ignoreBookingId: $booking->id);
+
+            if ($day->date < CarbonImmutable::today()) {
+                throw new BookingException(BookingFailure::OutOfWindow);
+            }
+
+            $this->assertFits($day, $time, $doctorId, $force);
+            $from = "{$booking->date->toDateString()} {$booking->start_time}";
+            $booking->update([
+                'date' => $day->date,
+                'start_time' => $time,
+                'end_time' => $day->slot($time)?->end,
+                'doctor_id' => $doctorId,
+                'reminded_at' => null,
+            ]);
+            $this->log($booking, 'rescheduled', ['from' => $from, 'to' => "{$day->date->toDateString()} {$time}", 'over_limit' => $force]);
+        });
+
+        $this->notifier->patient($booking, BookingEvent::Rescheduled);
     }
 
     private function assertInWindow(DayAvailability $day): void
@@ -179,32 +245,5 @@ class BookingService
             'action' => $action,
             'changes' => $changes,
         ]);
-    }
-
-    /**
-     * Runs the callback while holding the row lock for each date, so two requests for the same
-     * date can never both see the last spot as free.
-     *
-     * @template T
-     *
-     * @param  list<string>  $dates
-     * @param  Closure(): T  $callback
-     * @return T
-     */
-    private function withDateLocked(array $dates, Closure $callback): mixed
-    {
-        $dates = array_unique(array_map(fn (string $date) => CarbonImmutable::parse($date)->toDateString(), $dates));
-        sort($dates);
-
-        // Outside the transaction: the row must exist before it can be locked.
-        DB::table('daily_capacities')->insertOrIgnore(array_map(fn (string $date) => ['date' => $date], $dates));
-
-        return DB::transaction(function () use ($dates, $callback) {
-            foreach ($dates as $date) {
-                DB::table('daily_capacities')->where('date', $date)->lockForUpdate()->first();
-            }
-
-            return $callback();
-        }, attempts: 3);
     }
 }

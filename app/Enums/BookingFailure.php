@@ -15,6 +15,7 @@ enum BookingFailure: string
 
     case NotActive = 'not_active';
     case TooLateToCancel = 'too_late_to_cancel';
+    case NotYet = 'not_yet';
 
     public function message(): string
     {
@@ -27,6 +28,7 @@ enum BookingFailure: string
             self::TooSoon => 'That time is too soon to book. Please choose a later time.',
             self::OutOfWindow => 'That date is not open for booking yet.',
             self::NotActive => 'This appointment can no longer be changed.',
+            self::NotYet => 'You can mark this only on or after the day of the visit.',
             self::TooLateToCancel => 'It is too late to cancel online. Please call the clinic.',
             self::DoctorUnavailable => 'That doctor is not in on that date. Please choose another doctor or day.',
         };
