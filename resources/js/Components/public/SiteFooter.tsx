@@ -11,7 +11,7 @@ export default function SiteFooter({ address, phones }: Props) {
         <footer className="bg-sage-900 text-cream">
             <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto_auto] md:gap-16">
                 <div>
-                    <Logo variant="white" size="md" />
+                    <Logo variant="white" size="md" lazy />
                     <p className="mt-5 max-w-xs text-sm leading-relaxed">{address}</p>
                 </div>
                 <nav aria-label="Footer" className="text-sm">

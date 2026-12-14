@@ -8,6 +8,6 @@
     th { color: #62625B; font-weight: normal; }
     .header { border-bottom: 2px solid #4F6348; padding-bottom: 12px; }
     .header td { border: 0; padding: 0; }
-    .contact { text-align: right; font-size: 10px; color: #62625B; }
+    .header .contact { text-align: right; padding-left: 28px; font-size: 10px; color: #62625B; }
     .strong { font-weight: bold; }
 </style>

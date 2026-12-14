@@ -137,7 +137,7 @@ export default function Home({ clinic, openStatus, today, services, doctors, gal
                                 />
                             ) : (
                                 <div className="bg-cream mx-auto flex aspect-[4/5] w-full max-w-72 items-center justify-center rounded-2xl border">
-                                    <Logo size="md" />
+                                    <Logo size="md" lazy />
                                 </div>
                             )}
                             <div>
@@ -202,7 +202,14 @@ export default function Home({ clinic, openStatus, today, services, doctors, gal
             <SiteFooter address={clinic.address} phones={phones} />
 
             {booking && (
-                <Suspense fallback={null}>
+                <Suspense
+                    fallback={
+                        <div role="status" className="bg-cream/90 fixed inset-0 z-50 flex items-center justify-center">
+                            <Logo variant="mark" size="md" className="motion-safe:animate-pulse" />
+                            <span className="sr-only">Loading</span>
+                        </div>
+                    }
+                >
                     <BookingDialog
                         start={booking}
                         services={services}

@@ -153,6 +153,7 @@ export default function AdminLayout({ title, actions, children }: Props) {
 
             <div className="min-w-0 flex-1 pb-24 lg:pb-10">
                 <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-6 pb-5 sm:px-8 lg:pt-8">
+                    <Logo variant="mono" size="sm" lazy className="hidden print:block" />
                     <h1 className="text-4xl">{title}</h1>
                     <div className="flex flex-wrap gap-2 print:hidden">{actions}</div>
                 </header>

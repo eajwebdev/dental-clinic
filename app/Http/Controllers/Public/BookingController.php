@@ -31,6 +31,8 @@ class BookingController extends Controller
         }
 
         if (! $request->boolean('confirm_duplicate') && $this->alreadyBooked($new->patientPhone, $new->date)) {
+            // Counted, or anyone could try numbers to learn who has an appointment.
+            RateLimiter::hit($limits[0], 3600);
             $this->fail('duplicate', 'This mobile number already has a booking on that date. Book another one anyway?');
         }
 

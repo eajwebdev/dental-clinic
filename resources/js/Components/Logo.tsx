@@ -21,9 +21,11 @@ interface LogoProps {
     variant?: keyof typeof FILES;
     size?: 'sm' | 'md' | 'lg';
     className?: string;
+    /** For logos below the fold. */
+    lazy?: boolean;
 }
 
-export default function Logo({ variant = 'primary', size = 'md', className }: LogoProps) {
+export default function Logo({ variant = 'primary', size = 'md', className, lazy }: LogoProps) {
     const file = FILES[variant];
     const width = WIDTHS[variant][size];
 
@@ -31,6 +33,7 @@ export default function Logo({ variant = 'primary', size = 'md', className }: Lo
         <img
             src={file.src}
             alt="Alipan Dental Clinic"
+            loading={lazy ? 'lazy' : undefined}
             width={width}
             height={Math.round((width * file.height) / file.width)}
             className={cn('max-w-none shrink-0', className)}

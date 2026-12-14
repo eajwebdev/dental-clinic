@@ -17,7 +17,8 @@ export default function SiteHeader({ onBook }: { onBook?: () => void }) {
         <header className="bg-cream/95 sticky top-0 z-40 border-b backdrop-blur">
             <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                 <a href="/" className="shrink-0">
-                    <Logo variant="horizontal" size="sm" />
+                    <Logo variant="horizontal" size="sm" className="print:hidden" />
+                    <Logo variant="mono" size="sm" lazy className="hidden print:block" />
                 </a>
                 <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
                     {LINKS.map((link) => (

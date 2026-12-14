@@ -118,3 +118,12 @@ it('limits bookings per phone and per connection', function () {
     submit(['time' => '14:00', 'confirm_duplicate' => true])->assertSessionHasErrors('booking');
     submit(['time' => '14:00', 'phone' => '09180000000'])->assertSessionHasNoErrors();
 });
+
+it('limits how many phone numbers one visitor can check for bookings', function () {
+    submit();
+    foreach (range(1, 4) as $try) {
+        submit(['time' => '14:00'])->assertSessionHasErrors('duplicate');
+    }
+
+    submit(['time' => '14:00'])->assertSessionHasErrors('booking')->assertSessionDoesntHaveErrors('duplicate');
+});

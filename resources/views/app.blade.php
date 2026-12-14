@@ -32,7 +32,7 @@
         <link rel="manifest" href="/site.webmanifest">
         <meta name="theme-color" content="#4F6348">
 
-        @routes
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') }}">
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
         @inertiaHead

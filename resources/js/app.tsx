@@ -4,11 +4,6 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { Toaster } from 'sonner';
-import { route as routeFn } from 'ziggy-js';
-
-declare global {
-    const route: typeof routeFn;
-}
 
 createInertiaApp({
     title: (title) => (title ? `${title} | Alipan Dental Clinic` : 'Alipan Dental Clinic'),

@@ -2,7 +2,7 @@
 
 | Topic | Decision | Why |
 |---|---|---|
-| Framework | Laravel 13, Inertia 2, React 19, on PHP 8.4 | Matches the spec; Laravel 13 needs PHP 8.3+ |
+| Framework | Laravel 13, Inertia 2, React 19, on PHP 8.4 | Matches the spec; the installed packages need PHP 8.4.1+ |
 | Database | MySQL driver, database `db_clinic`. The development server is MariaDB 10.4 (XAMPP) | Owner's choice. No MySQL 8-only features are used |
 | Test database | SQLite in memory, plus `db_clinic_test` for the concurrency test | SQLite has no row locks, so it can't prove overbooking is prevented |
 | Half days | A half day closes the whole clinic for the other half | The spec stores one set of hours per date |
@@ -16,3 +16,15 @@
 | Staff bookings | Can pass a full day or slot after a warning, but not a closed day or a time outside hours | Closing a day should be reliable |
 | Reference number | `ADC-` + appointment date + daily sequence; unchanged if rescheduled | Matches the spec's example |
 | Cancellation cutoff | 24 hours, editable | The spec leaves it as "X hours" |
+
+## Added while building
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Online booking limit | 5 an hour for each phone number and each connection | Stops one person from filling a day |
+| Rescheduling | Staff only; patients cancel or call | The spec gives patients only a cancel link |
+| Schedule changes | Never cancel bookings; staff see the affected patients first | Someone must call those patients |
+| Schedule edits and bookings | Both take the same date lock (`DateLock`) | A day cannot close while someone is booking it |
+| Cancelled bookings | Cannot be reopened; add a new one | Another patient may have the spot |
+| SVG favicon | Built but not linked | The thin gold tooth is hard to see on a light browser tab |
+| Page URLs in the browser | Ziggy removed | It listed every admin address in the public page |

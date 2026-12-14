@@ -51,3 +51,7 @@ it('copes with a clinic that is closed for weeks', function () {
 it('serves a sitemap', function () {
     $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->assertSee(route('home'));
 });
+
+it('cannot be framed by another site', function (string $path) {
+    $this->get($path)->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('X-Content-Type-Options', 'nosniff');
+})->with(['/', '/login']);
