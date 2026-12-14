@@ -4,11 +4,11 @@ namespace App\Services;
 
 use App\Data\DayAvailability;
 use App\Data\NewBooking;
+use App\Data\TimeSlot;
 use App\Enums\BookingEvent;
 use App\Enums\BookingFailure;
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
-use App\Enums\DayStatus;
 use App\Exceptions\BookingException;
 use App\Models\ActivityLog;
 use App\Models\Booking;
@@ -195,7 +195,8 @@ class BookingService
             ! $day->isOpen() => BookingFailure::Closed,
             $slot === null => BookingFailure::SlotUnavailable,
             $doctorId !== null && ! $day->doctors->contains('id', $doctorId) => BookingFailure::DoctorUnavailable,
-            $day->booked >= $day->capacity || $day->status === DayStatus::Full => BookingFailure::DayFull,
+            // Not the day's status: that also counts the notice patients must give, which staff skip.
+            array_all($day->slots, fn (TimeSlot $s) => $s->remaining === 0) => BookingFailure::DayFull,
             $slot->remaining === 0 => BookingFailure::SlotFull,
             default => null,
         };

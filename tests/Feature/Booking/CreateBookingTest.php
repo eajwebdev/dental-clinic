@@ -152,3 +152,12 @@ it('links repeat visits to one patient but keeps family members apart', function
     expect($again->patient_id)->toBe($first->patient_id)
         ->and($child->patient_id)->not->toBe($first->patient_id);
 });
+
+it('lets staff use a free spot in the current hour when only the later times are full', function () {
+    $this->travelTo('2026-12-15 13:55');
+    fillSlot('2026-12-15', '16:00', 2);
+
+    $booking = app(BookingService::class)->bookByStaff(newBooking(time: '14:00'), BookingSource::WalkIn);
+
+    expect($booking->start_time)->toBe('14:00');
+});

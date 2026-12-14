@@ -42,6 +42,15 @@ php artisan queue:work
 php artisan schedule:work
 ```
 
+### Demo data
+
+```bash
+php artisan db:seed --class=DemoDecemberSeeder
+```
+
+This fills December 1 to 14, 2026 with about 130 made-up bookings and replaces the "(demo)" ones. It sends
+no emails, stops if you already have bookings on those dates, and refuses to run on the live site.
+
 ## Put it online
 
 The host needs PHP 8.4.1 or newer, MySQL or MariaDB, and cron. These steps work for both a VPS and
