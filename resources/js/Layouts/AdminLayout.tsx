@@ -19,6 +19,7 @@ import {
     Stethoscope,
     UserCog,
     Users,
+    Wallet,
     X,
 } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
@@ -38,6 +39,7 @@ const DAILY: NavItem[] = [
 ];
 
 const SETUP: NavItem[] = [
+    { href: '/admin/sales', label: 'Sales', icon: Wallet },
     { href: '/admin/schedule', label: 'Schedule', icon: CalendarCog },
     { href: '/admin/doctors', label: 'Doctors', icon: Stethoscope },
     { href: '/admin/services', label: 'Services', icon: Sparkles },

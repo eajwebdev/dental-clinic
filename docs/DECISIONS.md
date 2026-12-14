@@ -28,3 +28,6 @@
 | Cancelled bookings | Cannot be reopened; add a new one | Another patient may have the spot |
 | SVG favicon | Built but not linked | The thin gold tooth is hard to see on a light browser tab |
 | Page URLs in the browser | Ziggy removed | It listed every admin address in the public page |
+| Payments | Staff record what was paid at the clinic, in whole pesos; nothing is charged online | Added on request. The spec rules out online payment |
+| Wrong payments | An admin voids them; they are never deleted | The day's money can always be explained |
+| Sales page | Admins only; staff can still record payments | Income is the owner's business |

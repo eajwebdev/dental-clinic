@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\PatientController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\SalesController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -32,10 +34,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::patch('{booking}/notes', 'notes')->name('notes');
     });
 
+    Route::post('bookings/{booking}/payments', [PaymentController::class, 'store'])->name('payments.store');
+
     Route::resource('patients', PatientController::class)->only(['index', 'show', 'update']);
 
     // Admins only
     Route::middleware('can:manage-clinic')->group(function () {
+        Route::get('sales', SalesController::class)->name('sales');
+        Route::patch('payments/{payment}/void', [PaymentController::class, 'void'])->name('payments.void');
         Route::get('schedule', [ScheduleController::class, 'index'])->name('schedule');
         Route::put('schedule/weekly', [ScheduleController::class, 'saveWeek'])->name('schedule.weekly');
         Route::post('schedule/dates', [ScheduleController::class, 'saveDates'])->name('schedule.dates');

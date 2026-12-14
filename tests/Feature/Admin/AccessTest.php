@@ -14,7 +14,7 @@ it('lets staff manage bookings but not the clinic setup', function () {
     foreach (['/admin', '/admin/bookings', '/admin/calendar', '/admin/patients'] as $path) {
         $this->get($path)->assertOk();
     }
-    foreach (['schedule', 'settings', 'users', 'doctors', 'services', 'gallery', 'activity'] as $page) {
+    foreach (['sales', 'schedule', 'settings', 'users', 'doctors', 'services', 'gallery', 'activity'] as $page) {
         $this->get("/admin/{$page}")->assertForbidden();
     }
     $this->put('/admin/settings', ['booking_mode' => 'messenger'])->assertForbidden();
@@ -24,7 +24,7 @@ it('lets staff manage bookings but not the clinic setup', function () {
 
 it('lets admins open every page', function (string $page) {
     $this->actingAs(User::factory()->admin()->create())->get("/admin/{$page}")->assertOk();
-})->with(['', 'bookings', 'calendar', 'patients', 'schedule', 'settings', 'users', 'doctors', 'services', 'gallery', 'activity']);
+})->with(['', 'bookings', 'calendar', 'patients', 'sales', 'schedule', 'settings', 'users', 'doctors', 'services', 'gallery', 'activity']);
 
 it('has no public sign-up', function () {
     $this->get('/register')->assertNotFound();

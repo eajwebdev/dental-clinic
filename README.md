@@ -48,7 +48,7 @@ php artisan schedule:work
 php artisan db:seed --class=DemoDecemberSeeder
 ```
 
-This fills December 1 to 14, 2026 with about 130 made-up bookings and replaces the "(demo)" ones. It sends
+This fills December 1 to 14, 2026 with about 130 made-up bookings and payments (the amounts are made up too) and replaces the "(demo)" ones. It sends
 no emails, stops if you already have bookings on those dates, and refuses to run on the live site.
 
 ## Put it online

@@ -8,6 +8,7 @@ const PAGES = [
     '/calendar?view=week',
     '/calendar?view=month',
     '/patients',
+    '/sales',
     '/schedule',
     '/doctors',
     '/services',

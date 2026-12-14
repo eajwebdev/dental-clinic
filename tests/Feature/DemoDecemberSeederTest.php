@@ -3,11 +3,13 @@
 use App\Enums\BookingStatus;
 use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\User;
 use App\Services\AvailabilityService;
 use Database\Seeders\December2026Seeder;
 use Database\Seeders\DemoBookingSeeder;
 use Database\Seeders\DemoDecemberSeeder;
+use Database\Seeders\DemoPaymentSeeder;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
@@ -44,6 +46,14 @@ it('adds nothing when the dates already have bookings', function () {
     $this->seed(DemoDecemberSeeder::class);
 
     expect(Booking::count())->toBe(1);
+});
+
+it('gives every completed visit one payment, even when run twice', function () {
+    $this->seed(DemoDecemberSeeder::class);
+    $this->seed(DemoPaymentSeeder::class);
+
+    expect(Payment::count())->toBe(Booking::where('status', BookingStatus::Completed)->count())
+        ->and(Payment::where('paid_at', '>', now())->count())->toBe(0);
 });
 
 it('skips whatever has not happened yet', function () {

@@ -132,6 +132,7 @@ class DemoDecemberSeeder extends Seeder
         }
 
         $this->command->info(Booking::whereBetween('date', ['2026-12-01', '2026-12-14'])->count().' bookings added for December 1 to 14.');
+        $this->call(DemoPaymentSeeder::class);
     }
 
     /** Removes what DemoBookingSeeder made, with its reference counters. */

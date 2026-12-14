@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
+use App\Enums\PaymentMethod;
 use App\Exceptions\BookingException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StaffBookingRequest;
 use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Doctor;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Services\AvailabilityService;
 use App\Services\BookingService;
@@ -46,7 +48,7 @@ class BookingController extends Controller
 
     public function show(Booking $booking): Response
     {
-        $booking->load(['service', 'doctor', 'activity.user']);
+        $booking->load(['service', 'doctor', 'activity.user', 'payments']);
 
         return Inertia::render('Admin/Bookings/Show', [
             'booking' => BookingRow::from($booking),
@@ -58,6 +60,15 @@ class BookingController extends Controller
                 'at' => $log->created_at?->format('D, M j · g:i A'),
             ]),
             'doctors' => Doctor::active()->get(['id', 'short_name']),
+            'payments' => $booking->payments->map(fn (Payment $payment) => [
+                'id' => $payment->id,
+                'amount' => $payment->amount,
+                'method' => $payment->method->label(),
+                'reference' => $payment->reference,
+                'at' => $payment->paid_at->format('D, M j · g:i A'),
+                'voided' => $payment->voided_at !== null,
+            ]),
+            'paymentMethods' => PaymentMethod::options(),
         ]);
     }
 

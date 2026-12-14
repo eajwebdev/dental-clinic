@@ -37,6 +37,14 @@ export interface LogEntry {
     at: string;
 }
 
+export interface AdminPayment {
+    id: number;
+    amount: number;
+    method: string;
+    at: string;
+    voided: boolean;
+}
+
 export interface Paginated<T> {
     data: T[];
     total: number;

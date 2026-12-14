@@ -1,4 +1,5 @@
 import { activityText } from '@/Components/admin/ActivityText';
+import PaymentPanel, { BookingPayment } from '@/Components/admin/PaymentPanel';
 import SlotFields from '@/Components/admin/SlotFields';
 import { ConfirmDialog, Panel, StatusBadge } from '@/Components/admin/ui';
 import InputError from '@/Components/input-error';
@@ -13,7 +14,14 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { useState } from 'react';
 
-export default function BookingShow({ booking, activity }: { booking: AdminBooking; activity: LogEntry[] }) {
+interface Props {
+    booking: AdminBooking;
+    activity: LogEntry[];
+    payments: BookingPayment[];
+    paymentMethods: { value: string; label: string }[];
+}
+
+export default function BookingShow({ booking, activity, payments, paymentMethods }: Props) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
     const [asking, setAsking] = useState<'cancel' | null>(null);
     const [reason, setReason] = useState('');
@@ -133,6 +141,7 @@ export default function BookingShow({ booking, activity }: { booking: AdminBooki
                 </div>
 
                 <div className="space-y-5">
+                    <PaymentPanel booking={booking} payments={payments} methods={paymentMethods} />
                     <Panel title="Staff notes">
                         <form
                             onSubmit={(event) => {

@@ -3,7 +3,7 @@ import { Panel, StatusBadge } from '@/Components/admin/ui';
 import { dayLabel, dayStyle, dayTypeLabel, doctorNames } from '@/Components/booking/day-status';
 import { Button } from '@/Components/ui/button';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { formatDate, formatTime, formatWhen } from '@/lib/format';
+import { formatDate, formatPeso, formatTime, formatWhen } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { AdminBooking, AdminDay } from '@/types/admin';
 import { Link, router } from '@inertiajs/react';
@@ -11,13 +11,14 @@ import { Printer } from 'lucide-react';
 
 interface Props {
     counts: { today: number; week: number; pending: number };
+    salesToday: number | null;
     capacity: { booked: number; max: number };
     todayBookings: AdminBooking[];
     pendingBookings: AdminBooking[];
     nextDays: AdminDay[];
 }
 
-export default function Dashboard({ counts, capacity, todayBookings, pendingBookings, nextDays }: Props) {
+export default function Dashboard({ counts, salesToday, capacity, todayBookings, pendingBookings, nextDays }: Props) {
     const today = nextDays[0];
     const percent = capacity.max ? Math.min(100, Math.round((capacity.booked / capacity.max) * 100)) : 0;
     const times = [...new Set(todayBookings.map((booking) => booking.time))];
@@ -101,6 +102,16 @@ export default function Dashboard({ counts, capacity, todayBookings, pendingBook
                             </div>
                         ))}
                     </dl>
+
+                    {salesToday !== null && (
+                        <Link
+                            href="/admin/sales"
+                            className="bg-paper hover:border-sage-700 flex items-center justify-between rounded-2xl border px-6 py-4"
+                        >
+                            <span className="font-medium">Sales today</span>
+                            <span className="text-3xl font-semibold tabular-nums">{formatPeso(salesToday)}</span>
+                        </Link>
+                    )}
 
                     <Panel title="Waiting for you">
                         {pendingBookings.length === 0 ? (

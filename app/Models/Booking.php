@@ -58,6 +58,12 @@ class Booking extends Model
         return $this->hasMany(ActivityLog::class)->latest('id');
     }
 
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest('id');
+    }
+
     /** @param Builder<self> $query */
     public function scopeOccupying(Builder $query): void
     {
