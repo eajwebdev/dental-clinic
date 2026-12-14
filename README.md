@@ -4,11 +4,11 @@ Booking website and admin panel for Alipan Dental Clinic in Mabinay, Negros Orie
 open days and book online or through Messenger. Staff manage every booking, the schedule and the
 daily limits in one place.
 
-Built with Laravel 13, Inertia, React, TypeScript and Tailwind CSS.
+Built with Laravel 12, Inertia, React, TypeScript and Tailwind CSS.
 
 ## Run it on your computer
 
-You need PHP 8.4.1 or newer (with `gd`, `exif`, `mbstring`, `pdo_mysql`), Composer, Node 20.19
+You need PHP 8.2 or newer (with `gd`, `exif`, `mbstring`, `pdo_mysql`), Composer, Node 20.19
 or newer, and MySQL 8 or MariaDB 10.4 or newer.
 
 ```bash
@@ -53,7 +53,7 @@ no emails, stops if you already have bookings on those dates, and refuses to run
 
 ## Put it online
 
-The host needs PHP 8.4.1 or newer, MySQL or MariaDB, and cron. These steps work for both a VPS and
+The host needs PHP 8.2 or newer, MySQL or MariaDB, and cron. These steps work for both a VPS and
 shared hosting with SSH. Without SSH, run the first two commands on your computer and upload the
 result, including `vendor` and `public/build`.
 
@@ -142,7 +142,7 @@ npm run types && npm run lint
 npm run e2e                                # run "npx playwright install chromium" once first
 ```
 
-If `php` on your computer is older than 8.4, set `PHP_BINARY` to the newer one before `npm run e2e`.
+If `php` on your computer is older than 8.2, set `PHP_BINARY` to the newer one before `npm run e2e`.
 
 ## Text messages
 

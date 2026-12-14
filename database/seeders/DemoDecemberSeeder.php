@@ -94,7 +94,7 @@ class DemoDecemberSeeder extends Seeder
 
         // Anything without the "(demo)" mark may be someone's work, so it is never touched.
         if (Booking::withTrashed()->whereBetween('date', ['2026-12-01', '2026-12-14'])->where('patient_name', 'not like', '%(demo)')->exists()) {
-            $this->command?->warn('December 1 to 14 already has bookings, so nothing was added.');
+            $this->command->warn('December 1 to 14 already has bookings, so nothing was added.');
 
             return;
         }
@@ -131,7 +131,7 @@ class DemoDecemberSeeder extends Seeder
             Mail::swap($mailer);
         }
 
-        $this->command?->info(Booking::whereBetween('date', ['2026-12-01', '2026-12-14'])->count().' bookings added for December 1 to 14.');
+        $this->command->info(Booking::whereBetween('date', ['2026-12-01', '2026-12-14'])->count().' bookings added for December 1 to 14.');
     }
 
     /** Removes what DemoBookingSeeder made, with its reference counters. */

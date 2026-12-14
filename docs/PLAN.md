@@ -14,7 +14,7 @@ Pest test. Work pauses for review after every milestone.
 
 | # | Task | Done when |
 |---|---|---|
-| 1.1 | Scaffold Laravel 13, Inertia 2, React 19, TypeScript, Tailwind 4, shadcn/ui. Remove public registration. | All milestone checks run clean |
+| 1.1 | Scaffold Laravel 12, Inertia 2, React 19, TypeScript, Tailwind 4, shadcn/ui. Remove public registration. | All milestone checks run clean |
 | 1.2 | Asia/Manila timezone, MySQL `db_clinic`, SQLite for tests | Timezone test passes |
 | 1.3 | Migrations, enums, models, factories | Migrates on MySQL and SQLite |
 | 1.4 | Typed clinic settings with defaults | Defaults and updates tested |

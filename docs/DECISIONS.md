@@ -2,7 +2,7 @@
 
 | Topic | Decision | Why |
 |---|---|---|
-| Framework | Laravel 13, Inertia 2, React 19, on PHP 8.4 | Matches the spec; the installed packages need PHP 8.4.1+ |
+| Framework | Laravel 12, Inertia 2, React 19, on PHP 8.2 | PHP 8.2 was requested (the XAMPP version). Laravel 13 needs a newer PHP, so this uses Laravel 12 |
 | Database | MySQL driver, database `db_clinic`. The development server is MariaDB 10.4 (XAMPP) | Owner's choice. No MySQL 8-only features are used |
 | Test database | SQLite in memory, plus `db_clinic_test` for the concurrency test | SQLite has no row locks, so it can't prove overbooking is prevented |
 | Half days | A half day closes the whole clinic for the other half | The spec stores one set of hours per date |
