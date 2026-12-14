@@ -3,7 +3,27 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title inertia>Alipan Dental Clinic</title>
+        <title inertia>{{ $seo['title'] ?? 'Alipan Dental Clinic' }}</title>
+        @isset($seo)
+            <meta name="description" content="{{ $seo['description'] }}">
+            <link rel="canonical" href="{{ route('home') }}">
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="Alipan Dental Clinic">
+            <meta property="og:title" content="{{ $seo['title'] }}">
+            <meta property="og:description" content="{{ $seo['description'] }}">
+            <meta property="og:url" content="{{ route('home') }}">
+            <meta property="og:image" content="{{ asset('images/brand/og-image.png') }}">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+            <meta property="og:image:alt" content="Alipan Dental Clinic. Book your appointment online. 0955 664 7968">
+            <meta name="twitter:card" content="summary_large_image">
+            <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        @else
+            <meta name="robots" content="noindex">
+        @endisset
+        @isset($private)
+            <meta name="referrer" content="no-referrer">
+        @endisset
 
         <link rel="icon" href="/images/brand/favicon.ico" sizes="any">
         <link rel="icon" type="image/png" sizes="32x32" href="/images/brand/favicon-32x32.png">

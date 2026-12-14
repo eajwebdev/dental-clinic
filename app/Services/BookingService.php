@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\DayAvailability;
 use App\Data\NewBooking;
+use App\Enums\BookingEvent;
 use App\Enums\BookingFailure;
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
@@ -23,6 +24,7 @@ class BookingService
     public function __construct(
         private readonly AvailabilityService $availability,
         private readonly ClinicSettings $settings,
+        private readonly BookingNotifier $notifier,
     ) {}
 
     /** @throws BookingException */
@@ -34,7 +36,7 @@ class BookingService
 
         $status = $this->settings->bool('require_confirmation') ? BookingStatus::Pending : BookingStatus::Confirmed;
 
-        return $this->withDateLocked([$new->date], function () use ($new, $status) {
+        $booking = $this->withDateLocked([$new->date], function () use ($new, $status) {
             $day = $this->availability->lockedDay($new->date);
             $this->assertInWindow($day);
             $this->assertFits($day, $new->time, $new->doctorId);
@@ -45,6 +47,11 @@ class BookingService
 
             return $this->store($new, $day, BookingSource::Online, $status);
         });
+
+        $this->notifier->patient($booking, $status === BookingStatus::Confirmed ? BookingEvent::Confirmed : BookingEvent::Received);
+        $this->notifier->clinic($booking);
+
+        return $booking;
     }
 
     /**
@@ -55,7 +62,7 @@ class BookingService
      */
     public function bookByStaff(NewBooking $new, BookingSource $source, bool $force = false): Booking
     {
-        return $this->withDateLocked([$new->date], function () use ($new, $source, $force) {
+        $booking = $this->withDateLocked([$new->date], function () use ($new, $source, $force) {
             $day = $this->availability->lockedDay($new->date);
 
             if ($day->date < CarbonImmutable::today()) {
@@ -66,6 +73,43 @@ class BookingService
 
             return $this->store($new, $day, $source, BookingStatus::Confirmed, $force);
         });
+
+        $this->notifier->patient($booking, BookingEvent::Confirmed);
+
+        return $booking;
+    }
+
+    public function patientCanCancel(Booking $booking): bool
+    {
+        return $booking->status->isActive()
+            && now() <= $booking->startsAt()->subHours($this->settings->int('cancellation_cutoff_hours'));
+    }
+
+    /** @throws BookingException */
+    public function cancelByPatient(Booking $booking, ?string $reason): void
+    {
+        if ($booking->status->isActive() && ! $this->patientCanCancel($booking)) {
+            throw new BookingException(BookingFailure::TooLateToCancel);
+        }
+
+        $this->cancel($booking, $reason);
+    }
+
+    /** @throws BookingException */
+    public function cancel(Booking $booking, ?string $reason): void
+    {
+        DB::transaction(function () use ($booking, $reason) {
+            $current = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            if (! $current->status->isActive()) {
+                throw new BookingException(BookingFailure::NotActive);
+            }
+
+            $booking->update(['status' => BookingStatus::Cancelled, 'cancelled_reason' => $reason]);
+            $this->log($booking, 'cancelled', ['from' => $current->status->value]);
+        });
+
+        $this->notifier->patient($booking, BookingEvent::Cancelled);
     }
 
     private function assertInWindow(DayAvailability $day): void

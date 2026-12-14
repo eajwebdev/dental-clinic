@@ -13,6 +13,9 @@ enum BookingFailure: string
     case OutOfWindow = 'out_of_window';
     case DoctorUnavailable = 'doctor_unavailable';
 
+    case NotActive = 'not_active';
+    case TooLateToCancel = 'too_late_to_cancel';
+
     public function message(): string
     {
         return match ($this) {
@@ -23,6 +26,8 @@ enum BookingFailure: string
             self::SlotUnavailable => 'That time is not on the clinic\'s schedule. Please choose another time.',
             self::TooSoon => 'That time is too soon to book. Please choose a later time.',
             self::OutOfWindow => 'That date is not open for booking yet.',
+            self::NotActive => 'This appointment can no longer be changed.',
+            self::TooLateToCancel => 'It is too late to cancel online. Please call the clinic.',
             self::DoctorUnavailable => 'That doctor is not in on that date. Please choose another doctor or day.',
         };
     }

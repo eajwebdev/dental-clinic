@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\DateOnly;
 use App\Enums\BookingSource;
 use App\Enums\BookingStatus;
+use App\Services\ClinicSettings;
 use Carbon\CarbonImmutable;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\URL;
 
 class Booking extends Model
 {
@@ -70,6 +72,35 @@ class Booking extends Model
     public function endsAt(): CarbonImmutable
     {
         return $this->date->setTimeFromTimeString($this->end_time);
+    }
+
+    public function manageUrl(): string
+    {
+        return URL::signedRoute('booking.manage', ['booking' => $this->cancel_token]);
+    }
+
+    public function cancelUrl(): string
+    {
+        return URL::signedRoute('booking.cancel', ['booking' => $this->cancel_token]);
+    }
+
+    public function icsUrl(): string
+    {
+        return URL::signedRoute('booking.calendar', ['booking' => $this->cancel_token]);
+    }
+
+    public function googleCalendarUrl(): string
+    {
+        $utc = fn (CarbonImmutable $time) => $time->utc()->format('Ymd\THis\Z');
+        $settings = app(ClinicSettings::class);
+
+        return 'https://calendar.google.com/calendar/render?'.http_build_query([
+            'action' => 'TEMPLATE',
+            'text' => 'Dental appointment, '.$settings->string('clinic_name'),
+            'dates' => $utc($this->startsAt()).'/'.$utc($this->endsAt()),
+            'details' => "Reference {$this->reference}. Please arrive 10 minutes early.",
+            'location' => $settings->string('address'),
+        ]);
     }
 
     /** "Tue, Dec 15 · 10:00 AM" */
