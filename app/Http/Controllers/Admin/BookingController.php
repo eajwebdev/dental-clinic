@@ -18,6 +18,7 @@ use App\Support\BookingRow;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -58,6 +59,12 @@ class BookingController extends Controller
             ]),
             'doctors' => Doctor::active()->get(['id', 'short_name']),
         ]);
+    }
+
+    /** For the "Add booking" dialog, which opens from several pages. */
+    public function services(): JsonResponse
+    {
+        return response()->json(Service::active()->get(['id', 'name']));
     }
 
     public function store(StaffBookingRequest $request): RedirectResponse

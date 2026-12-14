@@ -66,7 +66,8 @@ class ScheduleEditor
 
             if (! $confirmed && $conflicts = $this->conflicts($dates)) {
                 // Throwing rolls the change back, so nothing is saved until staff confirm.
-                throw ValidationException::withMessages(['conflicts' => $conflicts]);
+                // One message, because Inertia passes on only the first message of each field.
+                throw ValidationException::withMessages(['conflicts' => implode("\n", $conflicts)]);
             }
         });
     }

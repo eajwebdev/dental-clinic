@@ -19,6 +19,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('calendar', CalendarController::class)->name('calendar');
     Route::get('daily-schedule', [BookingController::class, 'daily'])->name('daily');
 
+    Route::get('service-options', [BookingController::class, 'services'])->name('service-options');
+
     Route::controller(BookingController::class)->prefix('bookings')->name('bookings.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');

@@ -9,6 +9,7 @@ use App\Models\ScheduleOverride;
 use App\Models\WeeklyHour;
 use App\Services\AvailabilityCache;
 use App\Services\AvailabilityService;
+use App\Services\ClinicSettings;
 use App\Services\ScheduleEditor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Inertia\Response;
 
 class ScheduleController extends Controller
 {
-    public function index(Request $request, AvailabilityService $availability, AvailabilityCache $presenter): Response
+    public function index(Request $request, AvailabilityService $availability, AvailabilityCache $presenter, ClinicSettings $settings): Response
     {
         $month = $request->validate(['month' => ['nullable', 'date_format:Y-m']])['month'] ?? today()->format('Y-m');
 
@@ -40,6 +41,7 @@ class ScheduleController extends Controller
             ]),
             'weekly' => WeeklyHour::orderBy('weekday')->get(['weekday', 'is_open', 'start', 'end', 'break_start', 'break_end']),
             'doctors' => Doctor::active()->get(['id', 'short_name']),
+            'contact' => ['globe' => $settings->string('phone_globe'), 'smart' => $settings->string('phone_smart')],
         ]);
     }
 
