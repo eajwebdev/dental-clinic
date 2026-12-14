@@ -1,40 +1,57 @@
-import { LucideIcon } from 'lucide-react';
-
-export interface Auth {
-    user: User;
-}
-
-export interface BreadcrumbItem {
-    title: string;
-    href: string;
-}
-
-export interface NavGroup {
-    title: string;
-    items: NavItem[];
-}
-
-export interface NavItem {
-    title: string;
-    url: string;
-    icon?: LucideIcon | null;
-    isActive?: boolean;
-}
-
-export interface SharedData {
-    name: string;
-    quote: { message: string; author: string };
-    auth: Auth;
-    [key: string]: unknown;
-}
-
-export interface User {
+export interface AuthUser {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    isAdmin: boolean;
+}
+
+export interface BookedSummary {
+    reference: string;
+    date: string;
+    time: string;
+    end: string;
+    service: string | null;
+    confirmed: boolean;
+    emailed: boolean;
+    manageUrl: string;
+    icsUrl: string;
+    googleUrl: string;
+}
+
+export interface SharedData {
+    clinicName: string;
+    auth: { user: AuthUser | null };
+    flash: { success: string | null; booked: BookedSummary | null };
+    [key: string]: unknown;
+}
+
+export type DayStatus = 'available' | 'limited' | 'full' | 'closed' | 'past' | 'out_of_window';
+export type DayType = 'regular' | 'closed' | 'custom_hours' | 'morning_only' | 'afternoon_only';
+export type BookingMode = 'online' | 'messenger' | 'both';
+
+export interface Slot {
+    time: string;
+    end: string;
+    remaining: number;
+    bookable: boolean;
+}
+
+export interface Day {
+    date: string;
+    status: DayStatus;
+    type: DayType;
+    remaining: number;
+    note: string | null;
+    opens: string | null;
+    closes: string | null;
+    doctors: { id: number; name: string }[];
+    slots: Slot[];
+}
+
+export interface Service {
+    id: number;
+    name: string;
+    description: string | null;
+    duration_minutes: number;
+    price_from: number | null;
 }

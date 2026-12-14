@@ -4,6 +4,7 @@ use App\Enums\BookingStatus;
 use App\Enums\DayStatus;
 use App\Enums\OverrideType;
 use App\Models\Booking;
+use App\Models\Doctor;
 use App\Models\ScheduleOverride;
 use App\Models\WeeklyHour;
 use App\Services\AvailabilityService;
@@ -187,7 +188,7 @@ it('returns every day of a month with a fixed number of queries', function () {
 
 it('lists the doctors who are in', function () {
     $override = override('2026-12-17', OverrideType::Regular);
-    $override->doctors()->attach(App\Models\Doctor::firstWhere('short_name', 'Doc Feb'));
+    $override->doctors()->attach(Doctor::firstWhere('short_name', 'Doc Feb'));
 
     expect(day('2026-12-16')->doctors->pluck('short_name')->all())->toBe(['Doc Aimee', 'Doc Feb'])
         ->and(day('2026-12-17')->doctors->pluck('short_name')->all())->toBe(['Doc Feb']);
