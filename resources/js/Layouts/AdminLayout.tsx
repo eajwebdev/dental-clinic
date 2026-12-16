@@ -6,17 +6,22 @@ import {
     CalendarCog,
     CalendarDays,
     ClipboardList,
+    Clock,
+    ContactRound,
     History,
     Images,
     LayoutDashboard,
     LogOut,
     LucideIcon,
     Menu,
+    Package,
     PanelLeftClose,
     PanelLeftOpen,
+    ReceiptText,
     Settings,
     Sparkles,
     Stethoscope,
+    Timer,
     UserCog,
     Users,
     Wallet,
@@ -36,10 +41,18 @@ const DAILY: NavItem[] = [
     { href: '/admin/bookings', label: 'Bookings', icon: ClipboardList },
     { href: '/admin/calendar', label: 'Calendar', icon: CalendarDays },
     { href: '/admin/patients', label: 'Patients', icon: Users },
+    { href: '/admin/clock', label: 'Time clock', icon: Clock },
+    { href: '/admin/inventory', label: 'Inventory', icon: Package },
 ];
+
+// The phone's bottom bar has room for four; the rest open under More.
+const MOBILE = DAILY.slice(0, 4);
 
 const SETUP: NavItem[] = [
     { href: '/admin/sales', label: 'Sales', icon: Wallet },
+    { href: '/admin/expenses', label: 'Expenses', icon: ReceiptText },
+    { href: '/admin/attendance', label: 'Attendance', icon: Timer },
+    { href: '/admin/employees', label: 'Employees', icon: ContactRound },
     { href: '/admin/schedule', label: 'Schedule', icon: CalendarCog },
     { href: '/admin/doctors', label: 'Doctors', icon: Stethoscope },
     { href: '/admin/services', label: 'Services', icon: Sparkles },
@@ -164,7 +177,7 @@ export default function AdminLayout({ title, actions, children }: Props) {
 
             {more && (
                 <div className="bg-sage-900 text-cream fixed inset-x-0 bottom-16 z-40 max-h-[70svh] overflow-y-auto rounded-t-2xl p-4 lg:hidden">
-                    {setup.map((item) => renderLink(item, false))}
+                    {[...DAILY.slice(MOBILE.length), ...setup].map((item) => renderLink(item, false))}
                     {logOut(false)}
                 </div>
             )}
@@ -172,7 +185,7 @@ export default function AdminLayout({ title, actions, children }: Props) {
                 className="bg-sage-900 text-cream fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-white/15 lg:hidden print:hidden"
                 aria-label="Admin, mobile"
             >
-                {DAILY.map(({ href, label, icon: Icon }) => (
+                {MOBILE.map(({ href, label, icon: Icon }) => (
                     <Link
                         key={href}
                         // A phone has room for one day at a time.

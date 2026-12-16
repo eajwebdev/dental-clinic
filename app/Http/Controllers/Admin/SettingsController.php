@@ -45,11 +45,21 @@ class SettingsController extends Controller
             'map_embed_url' => ['nullable', 'url:https', 'starts_with:https://www.google.com/maps', 'max:2000'],
             'banner_text' => ['nullable', 'string', 'max:200'],
             'notification_email' => ['nullable', 'email:rfc', 'max:150'],
+            'attendance_require_location' => ['required', 'boolean'],
+            'attendance_latitude' => ['nullable', 'required_if_accepted:attendance_require_location', 'numeric', 'between:-90,90'],
+            'attendance_longitude' => ['nullable', 'required_if_accepted:attendance_require_location', 'numeric', 'between:-180,180'],
+            'attendance_radius_meters' => ['required', 'integer', 'between:20,5000'],
+            'attendance_face_threshold' => ['required', 'numeric', Rule::in([0.45, 0.5, 0.55])],
+            'attendance_start_time' => ['required', 'date_format:H:i'],
+            'attendance_grace_minutes' => ['required', 'integer', 'between:0,240'],
         ], [
+            'attendance_latitude.required_if_accepted' => 'Set the clinic location to require it.',
+            'attendance_longitude.required_if_accepted' => 'Set the clinic location to require it.',
             'messenger_page.required_unless' => 'Add your Messenger page name to use Messenger booking.',
             'messenger_page.regex' => 'Enter only the page name, for example alipandentalclinic.',
             'map_embed_url.starts_with' => 'Use the link inside Google Maps > Share > Embed a map. It starts with https://www.google.com/maps.',
         ]);
+        $data['attendance_face_threshold'] = (float) $data['attendance_face_threshold'];
         $settings->update(array_map(fn ($value) => $value ?? '', $data));
 
         return back()->with('success', 'Settings saved.');

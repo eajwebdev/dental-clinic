@@ -3,12 +3,33 @@ import Field from '@/Components/Field';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
+import { NativeSelect } from '@/Components/ui/native-select';
 import AdminLayout from '@/Layouts/AdminLayout';
+import { currentPosition } from '@/lib/face';
 import { cn } from '@/lib/utils';
 import { useForm } from '@inertiajs/react';
+import { LoaderCircle, LocateFixed } from 'lucide-react';
+import { useState } from 'react';
 
 type SettingsData = Record<(typeof LIMITS)[number][0], number> &
-    Record<(typeof INFO)[number][0], string> & { booking_mode: string; messenger_page: string; require_confirmation: boolean };
+    Record<(typeof INFO)[number][0], string> & {
+        booking_mode: string;
+        messenger_page: string;
+        require_confirmation: boolean;
+        attendance_require_location: boolean;
+        attendance_latitude: number | string;
+        attendance_longitude: number | string;
+        attendance_radius_meters: number;
+        attendance_face_threshold: number;
+        attendance_start_time: string;
+        attendance_grace_minutes: number;
+    };
+
+const STRICTNESS = [
+    { value: 0.45, label: 'Strict: fewer mix-ups, may ask to scan again' },
+    { value: 0.5, label: 'Normal (recommended)' },
+    { value: 0.55, label: 'Relaxed: for poor light or older cameras' },
+];
 
 const MODES = [
     { value: 'online', label: 'Online', hint: 'Patients book on the website.' },
@@ -44,6 +65,26 @@ export default function Settings({ settings }: { settings: SettingsData }) {
     const { data, setData } = form;
     const errors = form.errors as Partial<Record<string, string>>;
     const set = (key: keyof SettingsData, value: string | number | boolean) => setData((current) => ({ ...current, [key]: value }));
+    const [locating, setLocating] = useState(false);
+    const [locationNote, setLocationNote] = useState<string | null>(null);
+
+    const useHere = async () => {
+        setLocating(true);
+        setLocationNote(null);
+        try {
+            const here = await currentPosition();
+            setData((current) => ({
+                ...current,
+                attendance_latitude: Number(here.latitude.toFixed(6)),
+                attendance_longitude: Number(here.longitude.toFixed(6)),
+            }));
+            setLocationNote(`Found, accurate to about ${Math.round(here.accuracy)} m. Save to keep it.`);
+        } catch (error) {
+            setLocationNote(error instanceof Error ? error.message : 'Could not find the location.');
+        } finally {
+            setLocating(false);
+        }
+    };
 
     return (
         <AdminLayout title="Settings">
@@ -114,6 +155,89 @@ export default function Settings({ settings }: { settings: SettingsData }) {
                                 <Input id={key} type={type} value={data[key]} onChange={(e) => set(key, e.target.value)} />
                             </Field>
                         ))}
+                    </div>
+                </Panel>
+
+                <Panel title="Attendance">
+                    <label className="flex min-h-11 items-start gap-3">
+                        <Checkbox
+                            className="mt-0.5"
+                            checked={data.attendance_require_location}
+                            onCheckedChange={(checked) => set('attendance_require_location', checked === true)}
+                        />
+                        <span>
+                            Staff must be at the clinic to clock in
+                            <span className="text-muted-foreground block text-sm">
+                                The time clock asks for the device's location and refuses scans from farther than the distance below.
+                            </span>
+                        </span>
+                    </label>
+                    <div className="mt-5 grid gap-5 sm:grid-cols-3">
+                        <Field id="attendance_latitude" label="Clinic latitude" error={errors.attendance_latitude}>
+                            <Input
+                                id="attendance_latitude"
+                                inputMode="decimal"
+                                value={data.attendance_latitude}
+                                onChange={(e) => set('attendance_latitude', e.target.value)}
+                            />
+                        </Field>
+                        <Field id="attendance_longitude" label="Clinic longitude" error={errors.attendance_longitude}>
+                            <Input
+                                id="attendance_longitude"
+                                inputMode="decimal"
+                                value={data.attendance_longitude}
+                                onChange={(e) => set('attendance_longitude', e.target.value)}
+                            />
+                        </Field>
+                        <Field id="attendance_radius_meters" label="Allowed distance (metres)" error={errors.attendance_radius_meters}>
+                            <Input
+                                id="attendance_radius_meters"
+                                type="number"
+                                min={20}
+                                value={data.attendance_radius_meters}
+                                onChange={(e) => set('attendance_radius_meters', Number(e.target.value))}
+                            />
+                        </Field>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <Button type="button" variant="outline" onClick={useHere} disabled={locating}>
+                            {locating ? <LoaderCircle className="animate-spin" /> : <LocateFixed />} Use this device's location
+                        </Button>
+                        <p aria-live="polite" className="text-muted-foreground text-sm">
+                            {locationNote ?? 'Do this while at the clinic. Phone GPS is usually within 10 to 50 m.'}
+                        </p>
+                    </div>
+                    <div className="mt-5 grid gap-5 sm:grid-cols-3">
+                        <Field id="attendance_start_time" label="Work starts at" error={errors.attendance_start_time}>
+                            <Input
+                                id="attendance_start_time"
+                                type="time"
+                                value={data.attendance_start_time}
+                                onChange={(e) => set('attendance_start_time', e.target.value)}
+                            />
+                        </Field>
+                        <Field id="attendance_grace_minutes" label="Late after (minutes)" hint="Grace period" error={errors.attendance_grace_minutes}>
+                            <Input
+                                id="attendance_grace_minutes"
+                                type="number"
+                                min={0}
+                                value={data.attendance_grace_minutes}
+                                onChange={(e) => set('attendance_grace_minutes', Number(e.target.value))}
+                            />
+                        </Field>
+                        <Field id="attendance_face_threshold" label="Face matching" error={errors.attendance_face_threshold}>
+                            <NativeSelect
+                                id="attendance_face_threshold"
+                                value={data.attendance_face_threshold}
+                                onChange={(e) => set('attendance_face_threshold', Number(e.target.value))}
+                            >
+                                {STRICTNESS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </NativeSelect>
+                        </Field>
                     </div>
                 </Panel>
 

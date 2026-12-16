@@ -7,7 +7,13 @@ export default defineConfig({
     testDir: 'e2e',
     workers: 1,
     reporter: 'list',
-    use: { baseURL: 'http://127.0.0.1:8199', trace: 'retain-on-failure' },
+    use: {
+        baseURL: 'http://127.0.0.1:8199',
+        trace: 'retain-on-failure',
+        // A fake camera (a test pattern, no face) and auto-allowed access, for the time clock.
+        permissions: ['camera'],
+        launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+    },
     projects: [
         { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } } },
         { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

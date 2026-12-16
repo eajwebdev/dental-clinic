@@ -12,13 +12,15 @@ import { Printer } from 'lucide-react';
 interface Props {
     counts: { today: number; week: number; pending: number };
     salesToday: number | null;
+    lowStock: { id: number; name: string; quantity: number; unit: string }[];
+    clockedIn: { name: string; in: boolean; since: string }[];
     capacity: { booked: number; max: number };
     todayBookings: AdminBooking[];
     pendingBookings: AdminBooking[];
     nextDays: AdminDay[];
 }
 
-export default function Dashboard({ counts, salesToday, capacity, todayBookings, pendingBookings, nextDays }: Props) {
+export default function Dashboard({ counts, salesToday, lowStock, clockedIn, capacity, todayBookings, pendingBookings, nextDays }: Props) {
     const today = nextDays[0];
     const percent = capacity.max ? Math.min(100, Math.round((capacity.booked / capacity.max) * 100)) : 0;
     const times = [...new Set(todayBookings.map((booking) => booking.time))];
@@ -142,6 +144,50 @@ export default function Dashboard({ counts, salesToday, capacity, todayBookings,
                             </ul>
                         )}
                     </Panel>
+
+                    <Panel
+                        title="Staff today"
+                        action={
+                            <Link href="/admin/clock" className="text-sm font-medium underline">
+                                Time clock
+                            </Link>
+                        }
+                    >
+                        {clockedIn.length === 0 ? (
+                            <p className="text-muted-foreground">Nobody has clocked in yet.</p>
+                        ) : (
+                            <ul className="divide-y">
+                                {clockedIn.map((person) => (
+                                    <li key={person.name} className="flex items-center justify-between gap-3 py-2 text-sm">
+                                        <span className="font-medium">{person.name}</span>
+                                        <span className="text-muted-foreground">{person.in ? `In since ${person.since}` : 'Clocked out'}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Panel>
+
+                    {lowStock.length > 0 && (
+                        <Panel
+                            title="Running low"
+                            action={
+                                <Link href="/admin/inventory" className="text-sm font-medium underline">
+                                    Inventory
+                                </Link>
+                            }
+                        >
+                            <ul className="divide-y">
+                                {lowStock.map((item) => (
+                                    <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                                        <span className="font-medium">{item.name}</span>
+                                        <span className="font-semibold text-[#6f4c0b] tabular-nums">
+                                            {item.quantity} {item.unit} left
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Panel>
+                    )}
 
                     <Panel title="Next 7 days">
                         <ul className="divide-y">

@@ -34,11 +34,37 @@ class ImageStore
         return $path;
     }
 
-    public static function delete(?string $path): void
+    public static function delete(?string $path, string $disk = 'public'): void
     {
         if ($path) {
-            Storage::disk('public')->delete($path);
+            Storage::disk($disk)->delete($path);
         }
+    }
+
+    /**
+     * Saves a camera snapshot sent as a JPEG data URL on the private disk: only admins can open it.
+     *
+     * @throws RuntimeException
+     */
+    public static function putSnapshot(string $dataUrl, string $folder, int $maxWidth = 480): string
+    {
+        $binary = base64_decode(substr($dataUrl, strlen('data:image/jpeg;base64,')), true);
+        $image = $binary === false ? false : @imagecreatefromstring($binary);
+
+        if (! $image instanceof GdImage) {
+            throw new RuntimeException('The photo could not be read.');
+        }
+
+        if (imagesx($image) > $maxWidth) {
+            $image = imagescale($image, $maxWidth) ?: $image;
+        }
+
+        ob_start();
+        imagewebp($image, null, 80);
+        $path = "{$folder}/".now()->format('Y-m').'/'.Str::random(32).'.webp';
+        Storage::disk('local')->put($path, (string) ob_get_clean());
+
+        return $path;
     }
 
     /** Phones save sideways photos with a rotation note, which WebP conversion would lose. */

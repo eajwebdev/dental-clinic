@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
+use App\Models\Expense;
 use App\Models\Payment;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -33,6 +34,7 @@ class SalesController extends Controller
                 'today' => (int) $this->between($today, $today->endOfDay())->sum('amount'),
                 'week' => (int) $this->between($today->startOfWeek(CarbonInterface::MONDAY), $today->endOfWeek(CarbonInterface::SUNDAY))->sum('amount'),
                 'month' => (int) $payments()->sum('amount'),
+                'expenses' => (int) Expense::whereBetween('date', [$month->toDateString(), $month->endOfMonth()->toDateString()])->sum('amount'),
             ],
             'days' => array_map(function (int $day) use ($month, $byDay) {
                 $date = $month->setDay($day)->toDateString();

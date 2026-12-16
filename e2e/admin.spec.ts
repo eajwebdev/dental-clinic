@@ -8,7 +8,12 @@ const PAGES = [
     '/calendar?view=week',
     '/calendar?view=month',
     '/patients',
+    '/clock',
+    '/inventory',
     '/sales',
+    '/expenses',
+    '/attendance',
+    '/employees',
     '/schedule',
     '/doctors',
     '/services',
@@ -150,4 +155,33 @@ test('Messenger mode sends patients to Messenger with their chosen time', async 
     await page.getByText('Online', { exact: true }).click();
     await page.getByRole('button', { name: 'Save settings' }).click();
     await expect(page.getByText('Settings saved.')).toBeVisible();
+});
+
+test('the time clock runs face detection and says when no face is seen', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto('/admin/clock');
+    const scan = page.getByRole('button', { name: 'Scan my face' });
+    // The models download and the camera starts before the button turns on.
+    await expect(scan).toBeEnabled({ timeout: 60_000 });
+    await scan.click();
+    await expect(page.getByText('No face found. Look straight at the camera.')).toBeVisible({ timeout: 30_000 });
+});
+
+test('expenses and stock can be recorded', async ({ page }) => {
+    await page.goto('/admin/expenses');
+    await page.getByLabel('Amount (₱)').fill('1250');
+    await page.getByLabel('What for').fill('E2E gloves');
+    await page.getByRole('button', { name: 'Add expense' }).click();
+    await expect(page.getByRole('button', { name: 'Edit E2E gloves' })).toBeVisible();
+
+    await page.goto('/admin/inventory');
+    await page.getByLabel('Item').fill('E2E cotton rolls');
+    await page.getByLabel('On hand now').fill('10');
+    await page.getByLabel('Warn at').fill('5');
+    await page.getByRole('button', { name: 'Add item' }).click();
+    await page.getByRole('button', { name: 'Update stock of E2E cotton rolls' }).click();
+    await page.getByLabel('How many (pcs)').fill('6');
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('4 pcs').first()).toBeVisible();
+    await expect(page.getByText('Low', { exact: true }).first()).toBeVisible();
 });

@@ -19,7 +19,7 @@ interface Props {
     previous: string;
     next: string;
     today: string;
-    totals: { today: number; week: number; month: number };
+    totals: { today: number; week: number; month: number; expenses: number };
     days: { date: string; total: number }[];
     methods: Share[];
     services: Share[];
@@ -132,6 +132,20 @@ export default function Sales({ month, previous, next, today, totals, days, meth
                     </div>
                 ))}
             </dl>
+
+            <Link
+                href={`/admin/expenses?month=${month}`}
+                className="bg-paper hover:border-sage-700 mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-2xl border px-6 py-4"
+            >
+                <span className="font-medium">{monthName} after expenses</span>
+                <span className="text-sm tabular-nums">
+                    {formatPeso(totals.month)} sales − {formatPeso(totals.expenses)} expenses ={' '}
+                    <span className={cn('text-2xl font-semibold', totals.month - totals.expenses < 0 && 'text-[#8a302d]')}>
+                        {totals.month - totals.expenses < 0 ? '−' : ''}
+                        {formatPeso(Math.abs(totals.month - totals.expenses))}
+                    </span>
+                </span>
+            </Link>
 
             <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
                 <div className="min-w-0 space-y-5">

@@ -51,6 +51,19 @@ php artisan db:seed --class=DemoDecemberSeeder
 This fills December 1 to 14, 2026 with about 130 made-up bookings and payments (the amounts are made up too) and replaces the "(demo)" ones. It sends
 no emails, stops if you already have bookings on those dates, and refuses to run on the live site.
 
+## Time clock, expenses and inventory
+
+- **Time clock** (`/admin/clock`): put a tablet or phone at the front desk, logged in to any account. Staff tap
+  *Scan my face* to clock in, and again to clock out. Add people and register their faces under **Employees**.
+- **Attendance**: the monthly time sheet with hours, late arrivals and a photo of each scan. Admins can add a
+  forgotten time or void a wrong one.
+- **Settings > Attendance**: require staff to be at the clinic (uses the device's location), the allowed distance,
+  start time, grace period and how strict face matching is.
+- **Expenses**: what the clinic spends, with receipts. Sales shows the month's total after expenses.
+- **Inventory**: supplies on hand. Staff record what was used or received; the dashboard lists items running low.
+
+The camera and location only work over `https` (or on `localhost`).
+
 ## Put it online
 
 The host needs PHP 8.2 or newer, MySQL or MariaDB, and cron. These steps work for both a VPS and

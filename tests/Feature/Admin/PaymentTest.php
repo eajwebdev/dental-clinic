@@ -23,7 +23,7 @@ it('records a payment and adds it to sales', function () {
     expect(Payment::sole())->amount->toBe(1500)->received_by->toBe($this->admin->id);
     $this->assertDatabaseHas('activity_log', ['booking_id' => $booking->id, 'action' => 'paid']);
     $this->get('/admin/sales')->assertInertia(fn (AssertableInertia $page) => $page
-        ->where('totals', ['today' => 1500, 'week' => 1500, 'month' => 1500])
+        ->where('totals', ['today' => 1500, 'week' => 1500, 'month' => 1500, 'expenses' => 0])
         ->where('days.14.total', 1500)
         ->where('methods.0.name', 'GCash')
         ->where('services.0.total', 1500)

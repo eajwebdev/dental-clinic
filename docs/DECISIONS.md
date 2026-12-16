@@ -31,3 +31,12 @@
 | Payments | Staff record what was paid at the clinic, in whole pesos; nothing is charged online | Added on request. The spec rules out online payment |
 | Wrong payments | An admin voids them; they are never deleted | The day's money can always be explained |
 | Sales page | Admins only; staff can still record payments | Income is the owner's business |
+| Employees | Their own list, separate from logins | Assistants who clock in may have no account |
+| Face recognition | Runs in the browser (face-api, models in `public/models/face`); the server compares the 128-number fingerprint | Works on any tablet or phone with no paid service; enrolled fingerprints never leave the server |
+| Clock in or out | The first scan of the day is "in", the next "out", and so on; a second scan within a minute is ignored | One button, no menu for staff to get wrong |
+| Proof of a clock-in | A small photo is kept with every scan, on the private disk; admins see it on the time sheet | A printed photo can fool face matching, so an admin can check |
+| Location check | Off by default; when on, scans farther than the set distance from the clinic are refused | Requested as a setting. Phone GPS can be 10 to 50 m off, so the default is 150 m |
+| Attendance access | Any account can use the time clock; only admins see the time sheet, faces and photos | Like Sales |
+| Wrong clock-ins | Voided, never deleted; admins add missed times with a reason | The time sheet can always be explained |
+| Expenses | Admins only, whole pesos, optional receipt photo or PDF kept privately | Same as sales; net = sales minus expenses |
+| Inventory | Staff record stock used or received; admins add items. The count changes only through movements, each with a reason | Shows who used what; no silent edits |

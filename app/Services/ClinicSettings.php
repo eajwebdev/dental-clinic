@@ -30,6 +30,13 @@ class ClinicSettings
         'map_embed_url' => '',
         'banner_text' => '',
         'notification_email' => 'docaimeealipan@gmail.com',
+        'attendance_require_location' => false,
+        'attendance_latitude' => '',
+        'attendance_longitude' => '',
+        'attendance_radius_meters' => 150,
+        'attendance_face_threshold' => 0.5,
+        'attendance_start_time' => '08:00',
+        'attendance_grace_minutes' => 15,
     ];
 
     /** @var array<string, mixed>|null */
@@ -57,6 +64,13 @@ class ClinicSettings
     public function string(string $key): string
     {
         return (string) $this->all()[$key];
+    }
+
+    public function float(string $key): ?float
+    {
+        $value = $this->all()[$key];
+
+        return is_numeric($value) ? (float) $value : null;
     }
 
     public function bookingMode(): BookingMode
